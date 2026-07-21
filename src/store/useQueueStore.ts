@@ -8,6 +8,7 @@ export interface QueueState {
   isHovered: boolean;
   selectedThemeFilter: TicketTheme | "all";
   searchQuery: string;
+  throughputHistory: number[];
   stats: {
     totalIngested: number;
     currentThroughputPerSec: number;
@@ -33,6 +34,7 @@ export const useQueueStore = create<QueueStore>()(
     isHovered: false,
     selectedThemeFilter: "all",
     searchQuery: "",
+    throughputHistory: Array(60).fill(0),
     stats: {
       totalIngested: 0,
       currentThroughputPerSec: 0,
@@ -75,11 +77,16 @@ export const useQueueStore = create<QueueStore>()(
         state.logs = [];
         state.stats.totalIngested = 0;
         state.stats.currentThroughputPerSec = 0;
+        state.throughputHistory = Array(60).fill(0);
       }),
 
     setThroughput: (throughput) =>
       set((state) => {
         state.stats.currentThroughputPerSec = throughput;
+        state.throughputHistory.push(throughput);
+        if (state.throughputHistory.length > 60) {
+          state.throughputHistory.shift();
+        }
       }),
   })),
 );

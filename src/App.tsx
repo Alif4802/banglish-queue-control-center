@@ -1,6 +1,9 @@
 import { useWorkerStream } from "./hooks/useWorkerStream";
 import { TickerControls } from "./components/ticker/TickerControls";
 import { LiveTicker } from "./components/ticker/LiveTicker";
+import { KanbanBoard } from "./components/kanban/KanbanBoard";
+import { MetricsPanel } from "./components/analytics/MetricsPanel";
+import { TicketInspectorDrawer } from "./components/inspector/TicketInspectorDrawer";
 import { Flame, Kanban, BarChart3 } from "lucide-react";
 
 function App() {
@@ -44,7 +47,7 @@ function App() {
           <LiveTicker />
         </section>
 
-        {/* PANE 2: KANBAN BOARD PLACEHOLDER */}
+        {/* PANE 2: KANBAN BOARD */}
         <section className="flex flex-col border-r border-border overflow-hidden h-full">
           <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
             <Kanban className="h-3.5 w-3.5 text-calm" />
@@ -52,24 +55,10 @@ function App() {
               Kanban Queue Control Board
             </h2>
           </div>
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-canvas">
-            <div className="max-w-md bg-panel border border-border rounded-lg p-6 flex flex-col items-center gap-3">
-              <div className="h-10 w-10 rounded bg-calm/10 flex items-center justify-center text-calm mb-2">
-                <Kanban className="h-6 w-6" />
-              </div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
-                Kanban Triage Columns Coming Next
-              </h3>
-              <p className="text-[11px] text-ink-muted leading-relaxed font-mono">
-                Phase 3 will connect this workspace to the Zustand store, enabling
-                operators to drag tickets across Open → Investigating → Resolved swimlanes
-                with status synchronization.
-              </p>
-            </div>
-          </div>
+          <KanbanBoard />
         </section>
 
-        {/* PANE 3: ANALYTICS PANEL PLACEHOLDER */}
+        {/* PANE 3: ANALYTICS PANEL */}
         <section className="hidden lg:flex flex-col overflow-hidden h-full">
           <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
             <BarChart3 className="h-3.5 w-3.5 text-accent" />
@@ -77,22 +66,13 @@ function App() {
               Metrics & Analytics
             </h2>
           </div>
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-canvas">
-            <div className="bg-panel border border-border rounded-lg p-6 flex flex-col items-center gap-3 w-full max-w-[240px]">
-              <div className="h-10 w-10 rounded bg-accent/10 flex items-center justify-center text-accent mb-2">
-                <BarChart3 className="h-6 w-6" />
-              </div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
-                Analytics Module
-              </h3>
-              <p className="text-[11px] text-ink-muted leading-relaxed font-mono">
-                Phase 6 will aggregate metrics (Queue Depth, SLA breaches, rolling unclassified logs rate) and render throughput charts.
-              </p>
-            </div>
-          </div>
+          <MetricsPanel />
         </section>
 
       </main>
+
+      {/* Explainable NLP Drawer */}
+      <TicketInspectorDrawer />
     </div>
   );
 }

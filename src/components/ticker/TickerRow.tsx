@@ -1,6 +1,7 @@
 import React from "react";
 import { MessageSquare, Smartphone, Mail } from "lucide-react";
 import type { Ticket, TicketTheme, TicketUrgency } from "../../types/ticket";
+import { useAppStore } from "../../store/index";
 
 interface TickerRowProps {
   ticket: Ticket;
@@ -53,15 +54,42 @@ const ChannelIcon = ({ channel }: { channel: "chat" | "sms" | "email" }) => {
   }
 };
 
+
+
 export const TickerRow: React.FC<TickerRowProps> = React.memo(({ ticket, style }) => {
   const theme = ticket.meta.theme;
   const urgency = ticket.meta.urgency;
   const confidence = ticket.meta.confidence;
 
+  const selectTicket = useAppStore((s) => s.selectTicket);
+  const addTicketsBatch = useAppStore((s) => s.addTicketsBatch);
+  const recomputeMetrics = useAppStore((s) => s.recomputeMetrics);
+  const isAlreadyPromoted = useAppStore((s) => !!s.byId[ticket.id]);
+
+  const handleRowClick = () => {
+    selectTicket(ticket.id);
+  };
+
+  const handlePromote = () => {
+    const promotedTicket: Ticket = {
+      ...ticket,
+      status: "open",
+      updatedAt: Date.now(),
+    };
+    addTicketsBatch([promotedTicket]);
+
+    // Recalculate metrics on the updated ticket pool
+    const allIds = useAppStore.getState().allIds;
+    const byId = useAppStore.getState().byId;
+    const tickets = allIds.map((id) => byId[id]).filter(Boolean);
+    recomputeMetrics(tickets);
+  };
+
   return (
     <div
       style={style}
-      className="flex items-center gap-3 border-b border-border bg-panel px-4 py-2 hover:bg-panel-2 transition-colors duration-150 text-xs select-none"
+      onClick={handleRowClick}
+      className="group flex items-center gap-3 border-b border-border bg-panel px-4 py-2 hover:bg-panel-2 transition-colors duration-150 text-xs select-none cursor-pointer"
     >
       {/* Timestamp */}
       <span className="font-mono text-ink-muted tabular-nums shrink-0">
@@ -116,6 +144,25 @@ export const TickerRow: React.FC<TickerRowProps> = React.memo(({ ticket, style }
       >
         {ticket.rawText}
       </span>
+
+      {/* Action / Triaged Status Button */}
+      <div className="shrink-0 w-16 text-right flex items-center justify-end">
+        {isAlreadyPromoted ? (
+          <span className="text-[9px] text-calm font-bold font-mono uppercase tracking-wider">
+            Triaged
+          </span>
+        ) : (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handlePromote();
+            }}
+            className="bg-accent text-canvas px-1.5 py-0.5 rounded text-[9px] font-bold uppercase transition-opacity duration-150 cursor-pointer opacity-0 group-hover:opacity-100 shrink-0"
+          >
+            Promote
+          </button>
+        )}
+      </div>
     </div>
   );
 });
