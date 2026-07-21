@@ -1,4 +1,4 @@
-import type { TicketChannel } from "./ticket";
+import type { Ticket, TicketChannel } from "./ticket";
 
 /** A single unprocessed log line as it arrives from the (simulated) source. */
 export interface RawLogEvent {
@@ -7,6 +7,9 @@ export interface RawLogEvent {
   channel: TicketChannel;
   emittedAt: number;
 }
+
+/** Alias to domain Ticket for the stream and worker pipeline context. */
+export type ParsedTicket = Ticket;
 
 /** Tunable knobs for the mock stream producer — see engine/stream/mockProducer.ts */
 export interface StreamProducerConfig {
@@ -29,3 +32,15 @@ export const DEFAULT_STREAM_CONFIG: StreamProducerConfig = {
   burstSize: 8,
   burstProbability: 0.12,
 };
+
+/** Request payload sent to the parsing Web Worker. */
+export interface WorkerRequest {
+  type: "PARSE_BATCH";
+  payload: RawLogEvent[];
+}
+
+/** Response payload received from the parsing Web Worker. */
+export interface WorkerResponse {
+  type: "PARSED_BATCH";
+  payload: ParsedTicket[];
+}

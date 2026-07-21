@@ -1,176 +1,98 @@
-import { useEffect, useMemo, useRef } from "react";
-import { useAppStore } from "@store/index";
-import { parseBatch } from "@engine/parser/pipeline";
-import corpusData from "@data/mock-logs/banglish-corpus.json";
-import type { TicketChannel, TicketTheme, TicketUrgency } from "@domain/ticket";
-
-/**
- * TEMPORARY verification screen for Steps 1-2 of the build order
- * (parser engine + store). This is NOT the final Kanban dashboard from the
- * product spec — that's Step 3, and needs the live ticker, drag-and-drop
- * Kanban board, and analytics panel built out with virtualization. This
- * screen exists so the repo has a working, honest `npm run dev` right now
- * instead of the Vite template placeholder, and so you can see the parser
- * + store actually agreeing with each other on real Banglish input.
- */
-
-const corpus = corpusData as { rawText: string; channel: TicketChannel }[];
-
-const THEME_BADGE_STYLES: Record<TicketTheme, string> = {
-  Refund: "bg-accent/15 text-accent border-accent/40",
-  Delivery: "bg-calm/15 text-calm border-calm/40",
-  Quality: "bg-alert/15 text-alert border-alert/40",
-  Price: "bg-ink/10 text-ink border-ink/30",
-  Unclassified: "bg-ink-muted/10 text-ink-muted border-ink-muted/30",
-};
-
-const THEME_BAR_COLOR: Record<TicketTheme, string> = {
-  Refund: "bg-accent",
-  Delivery: "bg-calm",
-  Quality: "bg-alert",
-  Price: "bg-ink",
-  Unclassified: "bg-ink-muted",
-};
-
-const URGENCY_DOT_STYLES: Record<TicketUrgency, string> = {
-  low: "bg-ink-muted",
-  medium: "bg-accent",
-  high: "bg-alert",
-};
+import { useWorkerStream } from "./hooks/useWorkerStream";
+import { TickerControls } from "./components/ticker/TickerControls";
+import { LiveTicker } from "./components/ticker/LiveTicker";
+import { Flame, Kanban, BarChart3 } from "lucide-react";
 
 function App() {
-  const hasSeeded = useRef(false);
-
-  const byId = useAppStore((s) => s.byId);
-  const allIds = useAppStore((s) => s.allIds);
-  const addTicketsBatch = useAppStore((s) => s.addTicketsBatch);
-  const recomputeMetrics = useAppStore((s) => s.recomputeMetrics);
-  const queueDepth = useAppStore((s) => s.queueDepth);
-  const themeBreakdown = useAppStore((s) => s.themeBreakdown);
-  const unclassifiedRate = useAppStore((s) => s.unclassifiedRate);
-
-  useEffect(() => {
-    if (hasSeeded.current) return;
-    hasSeeded.current = true;
-
-    const now = Date.now();
-    const seeded = corpus.map((entry, i) => ({
-      id: `seed-${i}`,
-      rawText: entry.rawText,
-      channel: entry.channel,
-      emittedAt: now - (corpus.length - i) * 1000,
-    }));
-
-    const tickets = parseBatch(seeded);
-    addTicketsBatch(tickets);
-    recomputeMetrics(tickets);
-  }, [addTicketsBatch, recomputeMetrics]);
-
-  const tickets = useMemo(() => allIds.map((id) => byId[id]), [allIds, byId]);
-  const maxThemeCount = Math.max(1, ...themeBreakdown.map((t) => t.count));
+  // Engage the background parser Web Worker log streaming engine!
+  useWorkerStream();
 
   return (
-    <div className="min-h-screen bg-canvas font-sans text-ink">
-      <header className="border-b border-border px-6 py-4">
-        <h1 className="text-lg font-semibold tracking-tight">
-          Banglish Customer Support Queue Control Center
-        </h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Engine + store verification screen — build order steps 1–2 complete.
-          Live ticker, Kanban board, and analytics panel are next.
-        </p>
+    <div className="flex flex-col h-screen bg-canvas text-ink font-sans overflow-hidden">
+      {/* Top Header Panel */}
+      <header className="border-b border-border bg-panel px-6 py-4 flex items-center justify-between shrink-0 select-none">
+        <div>
+          <h1 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+            Banglish Support Queue Control Center
+          </h1>
+          <p className="text-[10px] text-ink-muted mt-0.5 font-mono">
+            OPERATOR DASHBOARD · ACTIVE STREAM ENGINE V1.0
+          </p>
+        </div>
+        <div className="flex items-center gap-2 font-mono text-[10px] bg-canvas border border-border px-3 py-1.5 rounded">
+          <span className="text-calm font-bold">● SYSTEM ONLINE</span>
+          <span className="text-ink-muted">|</span>
+          <span className="text-accent font-bold">WORKER ENGAGED</span>
+        </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-px border-b border-border bg-border sm:grid-cols-4">
-        <Stat label="Queue depth" value={queueDepth} />
-        <Stat label="Parsed this batch" value={tickets.length} />
-        <Stat label="Unclassified rate" value={`${Math.round(unclassifiedRate * 100)}%`} />
-        <Stat label="Themes tracked" value={themeBreakdown.length} />
-      </section>
+      {/* Main 3-Pane CSS Grid Desktop Layout */}
+      <main className="flex-1 grid grid-cols-1 md:grid-cols-[320px_1fr] lg:grid-cols-[380px_1fr_300px] overflow-hidden bg-canvas">
+        
+        {/* PANE 1: LIVE TICKER */}
+        <section className="flex flex-col border-r border-border overflow-hidden h-full">
+          <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
+            <Flame className="h-3.5 w-3.5 text-accent fill-accent/20" />
+            <h2 className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              Live Log Ingestion Feed
+            </h2>
+          </div>
+          {/* Controls Bar */}
+          <TickerControls />
+          {/* Virtual Ticker List */}
+          <LiveTicker />
+        </section>
 
-      <section className="border-b border-border px-6 py-4">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          Theme breakdown
-        </h2>
-        <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-sm bg-panel">
-          {themeBreakdown.map((entry) => (
-            <div
-              key={entry.theme}
-              className={`h-full ${THEME_BAR_COLOR[entry.theme]}`}
-              style={{ width: `${Math.max(2, (entry.count / maxThemeCount) * 24)}%` }}
-              title={`${entry.theme}: ${entry.count}`}
-            />
-          ))}
-        </div>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-          {themeBreakdown.map((entry) => (
-            <span key={entry.theme}>
-              {entry.theme}: <span className="font-mono text-ink">{entry.count}</span>
-            </span>
-          ))}
-        </div>
-      </section>
+        {/* PANE 2: KANBAN BOARD PLACEHOLDER */}
+        <section className="flex flex-col border-r border-border overflow-hidden h-full">
+          <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
+            <Kanban className="h-3.5 w-3.5 text-calm" />
+            <h2 className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              Kanban Queue Control Board
+            </h2>
+          </div>
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-canvas">
+            <div className="max-w-md bg-panel border border-border rounded-lg p-6 flex flex-col items-center gap-3">
+              <div className="h-10 w-10 rounded bg-calm/10 flex items-center justify-center text-calm mb-2">
+                <Kanban className="h-6 w-6" />
+              </div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+                Kanban Triage Columns Coming Next
+              </h3>
+              <p className="text-[11px] text-ink-muted leading-relaxed font-mono">
+                Phase 3 will connect this workspace to the Zustand store, enabling
+                operators to drag tickets across Open → Investigating → Resolved swimlanes
+                with status synchronization.
+              </p>
+            </div>
+          </div>
+        </section>
 
-      <section className="px-6 py-4">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          Parsed tickets ({tickets.length})
-        </h2>
-        <div className="overflow-hidden rounded border border-border">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-panel text-left text-xs uppercase tracking-wide text-ink-muted">
-                <th className="px-3 py-2 font-medium">Raw text</th>
-                <th className="px-3 py-2 font-medium">Theme</th>
-                <th className="px-3 py-2 font-medium">Confidence</th>
-                <th className="px-3 py-2 font-medium">Urgency</th>
-                <th className="px-3 py-2 font-medium">Matched tokens</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tickets.map((ticket) => (
-                <tr key={ticket.id} className="border-t border-border">
-                  <td
-                    className="max-w-xs truncate px-3 py-2 font-mono text-xs text-ink-muted"
-                    title={ticket.rawText}
-                  >
-                    {ticket.rawText}
-                  </td>
-                  <td className="px-3 py-2">
-                    <span
-                      className={`inline-block rounded-full border px-2 py-0.5 text-xs ${THEME_BADGE_STYLES[ticket.meta.theme]}`}
-                    >
-                      {ticket.meta.theme}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 font-mono text-xs">
-                    {Math.round(ticket.meta.confidence * 100)}%
-                  </td>
-                  <td className="px-3 py-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${URGENCY_DOT_STYLES[ticket.meta.urgency]}`}
-                      />
-                      {ticket.meta.urgency}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 font-mono text-xs text-ink-muted">
-                    {ticket.meta.matchedKeywords.join(", ") || "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  );
-}
+        {/* PANE 3: ANALYTICS PANEL PLACEHOLDER */}
+        <section className="hidden lg:flex flex-col overflow-hidden h-full">
+          <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
+            <BarChart3 className="h-3.5 w-3.5 text-accent" />
+            <h2 className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+              Metrics & Analytics
+            </h2>
+          </div>
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-canvas">
+            <div className="bg-panel border border-border rounded-lg p-6 flex flex-col items-center gap-3 w-full max-w-[240px]">
+              <div className="h-10 w-10 rounded bg-accent/10 flex items-center justify-center text-accent mb-2">
+                <BarChart3 className="h-6 w-6" />
+              </div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+                Analytics Module
+              </h3>
+              <p className="text-[11px] text-ink-muted leading-relaxed font-mono">
+                Phase 6 will aggregate metrics (Queue Depth, SLA breaches, rolling unclassified logs rate) and render throughput charts.
+              </p>
+            </div>
+          </div>
+        </section>
 
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="bg-canvas px-6 py-4">
-      <div className="text-xs uppercase tracking-wide text-ink-muted">{label}</div>
-      <div className="mt-1 font-mono text-2xl text-ink">{value}</div>
+      </main>
     </div>
   );
 }
