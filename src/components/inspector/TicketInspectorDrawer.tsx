@@ -1,5 +1,5 @@
-import React, { useMemo } from "react";
-import { X, MessageSquare, Smartphone, Mail, AlertTriangle, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { X, MessageSquare, Smartphone, Mail, AlertTriangle, ArrowUpRight, CheckCircle2, Copy, Check } from "lucide-react";
 import { useAppStore } from "../../store/index";
 import { useQueueStore } from "../../store/useQueueStore";
 import intentKeywords from "../../data/dictionaries/intent-keywords.json";
@@ -29,6 +29,7 @@ const ChannelIcon = ({ channel }: { channel: "chat" | "sms" | "email" }) => {
 export const TicketInspectorDrawer: React.FC = () => {
   const selectedTicketId = useAppStore((s) => s.selectedTicketId);
   const selectTicket = useAppStore((s) => s.selectTicket);
+  const [copied, setCopied] = useState(false);
   
   // Kanban board accessors
   const byId = useAppStore((s) => s.byId);
@@ -53,6 +54,13 @@ export const TicketInspectorDrawer: React.FC = () => {
 
   const handleClose = () => {
     selectTicket(null);
+  };
+
+  const handleCopyRaw = () => {
+    if (!ticket) return;
+    navigator.clipboard.writeText(ticket.rawText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleStatusChange = (newStatus: TicketStatus) => {
@@ -99,66 +107,84 @@ export const TicketInspectorDrawer: React.FC = () => {
   if (!selectedTicketId || !ticket) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 w-96 bg-panel border-l border-border shadow-2xl z-50 flex flex-col overflow-hidden text-xs text-ink select-none font-sans">
-      {/* Drawer Header */}
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between shrink-0 bg-panel-2">
-        <div className="flex flex-col gap-1">
-          <span className="font-mono text-[9px] font-bold text-ink-muted uppercase tracking-widest">
-            Ticket Inspector
-          </span>
-          <span className="font-mono text-xs font-bold truncate max-w-[200px]">
-            #{ticket.id.slice(-10).toUpperCase()}
-          </span>
-        </div>
-        <button
-          onClick={handleClose}
-          className="p-1.5 rounded hover:bg-canvas border border-transparent hover:border-border text-ink-muted hover:text-ink transition-all duration-150 cursor-pointer"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+    <>
+      {/* Backdrop Overlay */}
+      <div
+        onClick={handleClose}
+        className="fixed inset-0 bg-canvas/60 backdrop-blur-xs z-40 transition-opacity duration-200"
+      />
 
-      {/* Drawer Body Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-5">
-        {/* Core Stats Overview */}
-        <div className="grid grid-cols-2 gap-px border border-border bg-border rounded overflow-hidden">
-          <div className="bg-panel px-3 py-2 flex flex-col gap-0.5">
-            <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono">Channel</span>
-            <div className="flex items-center gap-1.5 font-bold uppercase mt-1">
-              <ChannelIcon channel={ticket.channel} />
-              <span>{ticket.channel}</span>
-            </div>
-          </div>
-          <div className="bg-panel px-3 py-2 flex flex-col gap-0.5">
-            <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono">Urgency</span>
-            <span className={`font-bold uppercase mt-1 flex items-center gap-1.5 ${
-              ticket.meta.urgency === "high"
-                ? "text-alert"
-                : ticket.meta.urgency === "medium"
-                ? "text-accent"
-                : "text-ink-muted"
-            }`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${
-                ticket.meta.urgency === "high"
-                  ? "bg-alert"
-                  : ticket.meta.urgency === "medium"
-                  ? "bg-accent"
-                  : "bg-ink-muted"
-              }`} />
-              {ticket.meta.urgency}
+      {/* Slide-over Drawer Container */}
+      <div className="fixed inset-y-0 right-0 w-96 bg-panel border-l border-border shadow-2xl z-50 flex flex-col overflow-hidden text-xs text-ink select-none font-sans animate-in slide-in-from-right duration-200">
+        {/* Drawer Header */}
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between shrink-0 bg-panel-2">
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-[9px] font-bold text-ink-muted uppercase tracking-widest">
+              Ticket Inspector
+            </span>
+            <span className="font-mono text-xs font-bold truncate max-w-[200px]">
+              #{ticket.id.slice(-10).toUpperCase()}
             </span>
           </div>
+          <button
+            onClick={handleClose}
+            className="p-1.5 rounded hover:bg-canvas border border-transparent hover:border-border text-ink-muted hover:text-ink transition-all duration-150 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
-        {/* Raw Log Message */}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono font-bold">
-            Raw Message
-          </span>
-          <div className="bg-canvas border border-border rounded p-3 font-mono text-ink leading-relaxed break-words whitespace-pre-wrap select-text">
-            {ticket.rawText}
+        {/* Drawer Body Scroll Area */}
+        <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-5">
+          {/* Core Stats Overview */}
+          <div className="grid grid-cols-2 gap-px border border-border bg-border rounded overflow-hidden">
+            <div className="bg-panel px-3 py-2 flex flex-col gap-0.5">
+              <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono">Channel</span>
+              <div className="flex items-center gap-1.5 font-bold uppercase mt-1">
+                <ChannelIcon channel={ticket.channel} />
+                <span>{ticket.channel}</span>
+              </div>
+            </div>
+            <div className="bg-panel px-3 py-2 flex flex-col gap-0.5">
+              <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono">Urgency</span>
+              <span className={`font-bold uppercase mt-1 flex items-center gap-1.5 ${
+                ticket.meta.urgency === "high"
+                  ? "text-alert"
+                  : ticket.meta.urgency === "medium"
+                  ? "text-accent"
+                  : "text-ink-muted"
+              }`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${
+                  ticket.meta.urgency === "high"
+                    ? "bg-alert"
+                    : ticket.meta.urgency === "medium"
+                    ? "bg-accent"
+                    : "bg-ink-muted"
+                }`} />
+                {ticket.meta.urgency}
+              </span>
+            </div>
           </div>
-        </div>
+
+          {/* Raw Log Message */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono font-bold">
+                Raw Message
+              </span>
+              <button
+                onClick={handleCopyRaw}
+                className="flex items-center gap-1 text-[9px] font-mono text-ink-muted hover:text-accent transition-colors cursor-pointer"
+                title="Copy raw text"
+              >
+                {copied ? <Check className="h-3 w-3 text-calm" /> : <Copy className="h-3 w-3" />}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+            <div className="bg-canvas border border-border rounded p-3 font-mono text-ink leading-relaxed break-words whitespace-pre-wrap select-text">
+              {ticket.rawText}
+            </div>
+          </div>
 
         {/* Normalized Casing & Tokens */}
         <div className="flex flex-col gap-1.5">
@@ -280,6 +306,7 @@ export const TicketInspectorDrawer: React.FC = () => {
         </div>
       )}
     </div>
-  );
+  </>
+);
 };
 export default TicketInspectorDrawer;

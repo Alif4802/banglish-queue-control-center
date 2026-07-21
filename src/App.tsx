@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { useWorkerStream } from "./hooks/useWorkerStream";
+import { Header } from "./components/layout/Header";
+import { HeroBanner } from "./components/layout/HeroBanner";
 import { TickerControls } from "./components/ticker/TickerControls";
 import { LiveTicker } from "./components/ticker/LiveTicker";
 import { KanbanBoard } from "./components/kanban/KanbanBoard";
@@ -10,25 +13,43 @@ function App() {
   // Engage the background parser Web Worker log streaming engine!
   useWorkerStream();
 
+  // Track hero banner collapse state with localStorage persistence
+  const [isHeroCollapsed, setIsHeroCollapsed] = useState(
+    () => localStorage.getItem("queue_hero_collapsed") === "true"
+  );
+
+  const handleToggleHero = () => {
+    setIsHeroCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem("queue_hero_collapsed", String(next));
+      return next;
+    });
+  };
+
+  const handleDismissHero = () => {
+    setIsHeroCollapsed(true);
+    localStorage.setItem("queue_hero_collapsed", "true");
+  };
+
+  const handleExpandHero = () => {
+    setIsHeroCollapsed(false);
+    localStorage.setItem("queue_hero_collapsed", "false");
+  };
+
   return (
     <div className="flex flex-col h-screen bg-canvas text-ink font-sans overflow-hidden">
-      {/* Top Header Panel */}
-      <header className="border-b border-border bg-panel px-6 py-4 flex items-center justify-between shrink-0 select-none">
-        <div>
-          <h1 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-            Banglish Support Queue Control Center
-          </h1>
-          <p className="text-[10px] text-ink-muted mt-0.5 font-mono">
-            OPERATOR DASHBOARD · ACTIVE STREAM ENGINE V1.0
-          </p>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-[10px] bg-canvas border border-border px-3 py-1.5 rounded">
-          <span className="text-calm font-bold">● SYSTEM ONLINE</span>
-          <span className="text-ink-muted">|</span>
-          <span className="text-accent font-bold">WORKER ENGAGED</span>
-        </div>
-      </header>
+      {/* Top Header Navigation */}
+      <Header
+        isHeroCollapsed={isHeroCollapsed}
+        onToggleHero={handleToggleHero}
+      />
+
+      {/* Integrated Collapsible Hero Banner */}
+      <HeroBanner
+        isCollapsed={isHeroCollapsed}
+        onDismiss={handleDismissHero}
+        onExpand={handleExpandHero}
+      />
 
       {/* Main 3-Pane CSS Grid Desktop Layout */}
       <main className="flex-1 grid grid-cols-1 md:grid-cols-[320px_1fr] lg:grid-cols-[380px_1fr_300px] overflow-hidden bg-canvas">

@@ -1,5 +1,5 @@
 import React from "react";
-import { Play, Pause, Search, Trash2, Flame } from "lucide-react";
+import { Play, Pause, Search, Trash2, Flame, X } from "lucide-react";
 import { useQueueStore } from "../../store/useQueueStore";
 import { TICKET_THEMES } from "../../types/ticket";
 import type { TicketTheme } from "../../types/ticket";
@@ -35,8 +35,17 @@ export const TickerControls: React.FC = () => {
             placeholder="Search raw text or tokens..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="w-full bg-canvas border border-border rounded pl-8 pr-3 py-1.5 text-xs text-ink placeholder-ink-muted focus:outline-none focus:border-accent transition-colors duration-150 font-mono"
+            className="w-full bg-canvas border border-border rounded pl-8 pr-7 py-1.5 text-xs text-ink placeholder-ink-muted focus:outline-none focus:border-accent transition-colors duration-150 font-mono"
           />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink transition-colors cursor-pointer p-0.5"
+              title="Clear search query"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Play / Pause Toggle Button */}

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { MessageSquare, Smartphone, Mail, Clock } from "lucide-react";
+import { MessageSquare, Smartphone, Mail, Clock, GripVertical } from "lucide-react";
 import { useAppStore } from "../../store/index";
-import type { Ticket, TicketTheme } from "../../types/ticket";
+import type { Ticket, TicketTheme, TicketUrgency } from "../../types/ticket";
 
 interface TicketCardProps {
   ticket: Ticket;
@@ -14,6 +14,12 @@ const THEME_BADGE_STYLES: Record<TicketTheme, string> = {
   Quality: "bg-alert/15 text-alert border-alert/30",
   Price: "bg-ink/10 text-ink border-ink/20",
   Unclassified: "bg-ink-muted/10 text-ink-muted border-ink-muted/20",
+};
+
+const URGENCY_DOT: Record<TicketUrgency, string> = {
+  high: "bg-alert shadow-alert/50 animate-pulse",
+  medium: "bg-accent",
+  low: "bg-calm",
 };
 
 function getAgeString(createdMs: number): string {
@@ -76,24 +82,31 @@ export const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
       ref={setNodeRef}
       style={style}
       onClick={handleCardClick}
-      className={`bg-panel-2 border rounded p-3 select-none flex flex-col gap-2 transition-all duration-150 cursor-pointer ${
-        isDragging ? "opacity-40 border-accent scale-95" : ""
+      className={`bg-panel-2 border rounded p-3 select-none flex flex-col gap-2 transition-all duration-150 cursor-pointer shadow-xs ${
+        isDragging ? "opacity-40 border-accent scale-95 shadow-lg" : ""
       } ${
         isSelected
-          ? "border-accent ring-1 ring-accent"
-          : "border-border hover:border-ink-muted/40 hover:bg-panel-2/90"
+          ? "border-accent ring-1 ring-accent/60 bg-panel-2"
+          : "border-border hover:border-ink-muted/40 hover:bg-panel"
       }`}
     >
       {/* Card Header (Drag handle is the whole top area) */}
       <div
         {...listeners}
         {...attributes}
-        className="drag-handle flex items-start justify-between gap-2 cursor-grab active:cursor-grabbing pb-1 border-b border-border/20"
+        className="drag-handle flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing pb-1 border-b border-border/30 text-ink-muted hover:text-ink transition-colors"
       >
-        <span className="font-mono text-[9px] font-bold text-ink-muted truncate tracking-wider">
-          #{ticket.id.slice(-6).toUpperCase()}
-        </span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <GripVertical className="h-3 w-3 text-ink-muted/50 shrink-0" />
+          <span className="font-mono text-[9px] font-bold text-ink-muted truncate tracking-wider">
+            #{ticket.id.slice(-6).toUpperCase()}
+          </span>
+        </div>
         <div className="flex items-center gap-1.5 shrink-0">
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${URGENCY_DOT[ticket.meta.urgency]}`}
+            title={`Urgency: ${ticket.meta.urgency}`}
+          />
           <ChannelIcon channel={ticket.channel} />
           <span className="flex items-center gap-0.5 text-[9px] text-ink-muted font-mono">
             <Clock className="h-2.5 w-2.5" />

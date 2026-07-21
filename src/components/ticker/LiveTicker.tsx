@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useMemo } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useQueueStore } from "../../store/useQueueStore";
 import { TickerRow } from "./TickerRow";
+import { SearchX, FilterX } from "lucide-react";
 
 export const LiveTicker: React.FC = () => {
   const parentRef = useRef<HTMLDivElement>(null);
@@ -12,6 +13,8 @@ export const LiveTicker: React.FC = () => {
   const selectedThemeFilter = useQueueStore((s) => s.selectedThemeFilter);
   const searchQuery = useQueueStore((s) => s.searchQuery);
   const setHovered = useQueueStore((s) => s.setHovered);
+  const setSearchQuery = useQueueStore((s) => s.setSearchQuery);
+  const setThemeFilter = useQueueStore((s) => s.setThemeFilter);
 
   // Apply search query and theme filters to local list representation
   const filteredLogs = useMemo(() => {
@@ -64,8 +67,26 @@ export const LiveTicker: React.FC = () => {
         onMouseLeave={() => setHovered(false)}
       >
         {filteredLogs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-ink-muted gap-2 px-4 py-8">
-            <span className="font-mono text-center">No logs matching filters.</span>
+          <div className="flex flex-col items-center justify-center h-full text-ink-muted gap-3 px-6 py-12 text-center select-none">
+            <div className="h-10 w-10 rounded-full bg-panel border border-border flex items-center justify-center text-ink-muted">
+              <SearchX className="h-5 w-5 text-accent" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-xs text-ink font-semibold">No logs matching active filters</span>
+              <span className="text-[11px] text-ink-muted">Try adjusting search tokens or theme categories</span>
+            </div>
+            {(searchQuery.length > 0 || selectedThemeFilter !== "all") && (
+              <button
+                onClick={() => {
+                  setSearchQuery("");
+                  setThemeFilter("all");
+                }}
+                className="mt-1 flex items-center gap-1.5 px-3 py-1 bg-panel hover:bg-panel-2 border border-border rounded text-[11px] font-mono text-accent transition-colors cursor-pointer"
+              >
+                <FilterX className="h-3.5 w-3.5" />
+                <span>Reset Filters</span>
+              </button>
+            )}
           </div>
         ) : (
           <div
@@ -101,8 +122,8 @@ export const LiveTicker: React.FC = () => {
 
       {/* Floating Status Warning for Operators */}
       {(isPaused || isHovered) && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-accent/90 border border-accent text-canvas font-bold px-3 py-1 rounded shadow-md text-[10px] tracking-wider z-10 uppercase flex items-center gap-1.5 animate-pulse select-none">
-          <span className="h-1.5 w-1.5 rounded-full bg-canvas animate-ping" />
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 backdrop-blur-md bg-accent/90 border border-accent/40 text-canvas font-bold px-3.5 py-1.5 rounded-full shadow-lg text-[10px] tracking-wider z-20 uppercase flex items-center gap-2 select-none font-mono">
+          <span className="h-2 w-2 rounded-full bg-canvas animate-ping" />
           <span>{isPaused ? "Ingestion Paused" : "Hover Freeze Active"}</span>
         </div>
       )}

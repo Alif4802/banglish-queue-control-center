@@ -1,6 +1,7 @@
 import React from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { TicketCard } from "./TicketCard";
+import { Inbox } from "lucide-react";
 import type { Ticket, TicketStatus } from "../../types/ticket";
 
 interface KanbanColumnProps {
@@ -38,13 +39,14 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, title, ticke
       <div
         ref={setNodeRef}
         className={`flex-1 overflow-y-auto p-3 flex flex-col gap-3 transition-colors duration-150 ${
-          isOver ? "bg-panel-2/70 border-2 border-dashed border-accent/20" : ""
+          isOver ? "bg-accent/5 border-2 border-dashed border-accent/40" : ""
         }`}
       >
         {tickets.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center border border-dashed border-border/20 rounded p-6 text-ink-muted select-none">
-            <span className="font-mono text-[9px] uppercase tracking-wider">
-              Drop tickets here
+          <div className="flex-1 flex flex-col items-center justify-center border border-dashed border-border/30 rounded-lg p-6 text-ink-muted/60 select-none gap-1.5 transition-colors min-h-[140px]">
+            <Inbox className="h-4 w-4 text-ink-muted/40" />
+            <span className="font-mono text-[9px] uppercase tracking-wider text-center">
+              Drop tickets here or promote from ticker
             </span>
           </div>
         ) : (

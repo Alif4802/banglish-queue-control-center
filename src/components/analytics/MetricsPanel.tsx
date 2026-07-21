@@ -42,7 +42,7 @@ export const MetricsPanel: React.FC = () => {
 
   // Calculate coordinates for the inline SVG Sparkline graph
   const sparklinePaths = useMemo(() => {
-    if (throughputHistory.length === 0) return { lineD: "", areaD: "" };
+    if (throughputHistory.length === 0) return { lineD: "", areaD: "", lastPoint: null };
 
     const width = 300;
     const height = 60;
@@ -64,7 +64,9 @@ export const MetricsPanel: React.FC = () => {
       ? `${lineD} L ${points[points.length - 1].x} ${height} L ${points[0].x} ${height} Z`
       : "";
 
-    return { lineD, areaD };
+    const lastPoint = points.length > 0 ? points[points.length - 1] : null;
+
+    return { lineD, areaD, lastPoint };
   }, [throughputHistory]);
 
   const totalTicketsCount = useAppStore((s) => s.allIds.length);
@@ -75,7 +77,7 @@ export const MetricsPanel: React.FC = () => {
       {/* 2x2 Grid of Telemetry Tiles */}
       <div className="grid grid-cols-2 gap-3 shrink-0">
         {/* Queue Depth */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5">
+        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-border/80 transition-colors">
           <div className="flex items-center gap-1.5 text-ink-muted">
             <BarChart3 className="h-3.5 w-3.5" />
             <span className="text-[9px] uppercase tracking-wider font-mono">Queue Depth</span>
@@ -86,7 +88,7 @@ export const MetricsPanel: React.FC = () => {
         </div>
 
         {/* Avg Resolution Time */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5">
+        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-border/80 transition-colors">
           <div className="flex items-center gap-1.5 text-ink-muted">
             <Clock className="h-3.5 w-3.5" />
             <span className="text-[9px] uppercase tracking-wider font-mono">Avg Resolve</span>
@@ -97,7 +99,7 @@ export const MetricsPanel: React.FC = () => {
         </div>
 
         {/* Ingestion Throughput */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5">
+        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-accent/40 transition-colors">
           <div className="flex items-center gap-1.5 text-accent">
             <Flame className="h-3.5 w-3.5 fill-accent/20" />
             <span className="text-[9px] uppercase tracking-wider font-mono">Throughput</span>
@@ -108,7 +110,7 @@ export const MetricsPanel: React.FC = () => {
         </div>
 
         {/* Unclassified Ratio */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5">
+        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-alert/40 transition-colors">
           <div className="flex items-center gap-1.5 text-alert">
             <ShieldAlert className="h-3.5 w-3.5" />
             <span className="text-[9px] uppercase tracking-wider font-mono">Unclassified</span>
@@ -145,6 +147,15 @@ export const MetricsPanel: React.FC = () => {
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+              />
+            )}
+            {sparklinePaths.lastPoint && (
+              <circle
+                cx={sparklinePaths.lastPoint.x}
+                cy={sparklinePaths.lastPoint.y}
+                r="3.5"
+                fill="#e0a03a"
+                className="animate-pulse"
               />
             )}
           </svg>
