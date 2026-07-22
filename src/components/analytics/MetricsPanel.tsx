@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useAppStore } from "../../store/index";
 import { useQueueStore } from "../../store/useQueueStore";
-import { Flame, Clock, ShieldAlert, BarChart3 } from "lucide-react";
+import { Flame, Clock, ShieldAlert, BarChart3, Cpu } from "lucide-react";
 import type { TicketTheme } from "../../types/ticket";
 
 const THEME_BAR_COLOR: Record<TicketTheme, string> = {
@@ -40,13 +40,13 @@ export const MetricsPanel: React.FC = () => {
   const stats = useQueueStore((s) => s.stats);
   const throughputHistory = useQueueStore((s) => s.throughputHistory);
 
-  // Calculate coordinates for the inline SVG Sparkline graph
+  // Calculate coordinates for the inline SVG Sparkline graph (crisp line, zero gradient glow)
   const sparklinePaths = useMemo(() => {
-    if (throughputHistory.length === 0) return { lineD: "", areaD: "", lastPoint: null };
+    if (throughputHistory.length === 0) return { lineD: "", lastPoint: null };
 
     const width = 300;
-    const height = 60;
-    const padding = 10;
+    const height = 50;
+    const padding = 6;
     
     const maxVal = Math.max(5, ...throughputHistory);
     const points = throughputHistory.map((val, index) => {
@@ -60,133 +60,129 @@ export const MetricsPanel: React.FC = () => {
       ""
     );
 
-    const areaD = points.length > 0
-      ? `${lineD} L ${points[points.length - 1].x} ${height} L ${points[0].x} ${height} Z`
-      : "";
-
     const lastPoint = points.length > 0 ? points[points.length - 1] : null;
 
-    return { lineD, areaD, lastPoint };
+    return { lineD, lastPoint };
   }, [throughputHistory]);
 
   const totalTicketsCount = useAppStore((s) => s.allIds.length);
 
   return (
-    <div className="flex flex-col flex-1 h-full w-full bg-canvas overflow-y-auto p-4 gap-4 text-ink select-none font-sans">
+    <div className="flex flex-col flex-1 h-full w-full bg-canvas overflow-y-auto p-3 gap-3 text-ink select-none font-mono text-xs">
       
-      {/* 2x2 Grid of Telemetry Tiles */}
-      <div className="grid grid-cols-2 gap-3 shrink-0">
+      {/* 2x2 Grid of High-Density Telemetry Blocks */}
+      <div className="grid grid-cols-2 gap-2 shrink-0">
         {/* Queue Depth */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-border/80 transition-colors">
-          <div className="flex items-center gap-1.5 text-ink-muted">
-            <BarChart3 className="h-3.5 w-3.5" />
-            <span className="text-[9px] uppercase tracking-wider font-mono">Queue Depth</span>
+        <div className="bg-panel border border-border p-2.5 flex flex-col gap-1">
+          <div className="flex items-center gap-1 text-ink-muted">
+            <BarChart3 className="h-3 w-3" />
+            <span className="text-[9px] uppercase tracking-wider">QUEUE DEPTH</span>
           </div>
-          <span className="font-mono text-xl font-bold text-ink tabular-nums mt-0.5">
+          <span className="text-lg font-bold text-ink tabular-nums">
             {queueDepth}
           </span>
         </div>
 
         {/* Avg Resolution Time */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-border/80 transition-colors">
-          <div className="flex items-center gap-1.5 text-ink-muted">
-            <Clock className="h-3.5 w-3.5" />
-            <span className="text-[9px] uppercase tracking-wider font-mono">Avg Resolve</span>
+        <div className="bg-panel border border-border p-2.5 flex flex-col gap-1">
+          <div className="flex items-center gap-1 text-ink-muted">
+            <Clock className="h-3 w-3" />
+            <span className="text-[9px] uppercase tracking-wider">AVG RESOLVE</span>
           </div>
-          <span className="font-mono text-xl font-bold text-ink tabular-nums mt-0.5">
+          <span className="text-lg font-bold text-ink tabular-nums">
             {formatResolutionTime(avgResolutionTimeMs)}
           </span>
         </div>
 
         {/* Ingestion Throughput */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-accent/40 transition-colors">
-          <div className="flex items-center gap-1.5 text-accent">
-            <Flame className="h-3.5 w-3.5 fill-accent/20" />
-            <span className="text-[9px] uppercase tracking-wider font-mono">Throughput</span>
+        <div className="bg-panel border border-border p-2.5 flex flex-col gap-1">
+          <div className="flex items-center gap-1 text-accent">
+            <Flame className="h-3 w-3" />
+            <span className="text-[9px] uppercase tracking-wider">THROUGHPUT</span>
           </div>
-          <span className="font-mono text-xl font-bold text-accent tabular-nums mt-0.5">
-            {stats.currentThroughputPerSec} <span className="text-[10px] text-ink-muted font-sans font-normal">/sec</span>
+          <span className="text-lg font-bold text-accent tabular-nums">
+            {stats.currentThroughputPerSec} <span className="text-[9px] text-ink-muted font-normal">TPS</span>
           </span>
         </div>
 
-        {/* Unclassified Ratio */}
-        <div className="bg-panel border border-border rounded p-3 flex flex-col gap-1.5 hover:border-alert/40 transition-colors">
-          <div className="flex items-center gap-1.5 text-alert">
-            <ShieldAlert className="h-3.5 w-3.5" />
-            <span className="text-[9px] uppercase tracking-wider font-mono">Unclassified</span>
+        {/* Worker Latency / Unclassified */}
+        <div className="bg-panel border border-border p-2.5 flex flex-col gap-1">
+          <div className="flex items-center gap-1 text-alert">
+            <ShieldAlert className="h-3 w-3" />
+            <span className="text-[9px] uppercase tracking-wider">UNCLASSIFIED</span>
           </div>
-          <span className="font-mono text-xl font-bold text-ink tabular-nums mt-0.5">
+          <span className="text-lg font-bold text-ink tabular-nums">
             {Math.round(unclassifiedRate * 100)}%
           </span>
         </div>
       </div>
 
-      {/* Throughput Sparkline Graphic */}
-      <div className="bg-panel border border-border rounded p-4 flex flex-col gap-2 shrink-0">
-        <div className="flex justify-between items-center text-[9px] font-mono text-ink-muted uppercase tracking-wider">
-          <span>Rolling Ingestion Rate (60s)</span>
-          <span className="text-accent font-bold">{Math.max(0, ...throughputHistory)} max</span>
+      {/* Precision Sparkline Vector (Crisp Vector Line, Zero Glow) */}
+      <div className="bg-panel border border-border p-3 flex flex-col gap-1.5 shrink-0">
+        <div className="flex justify-between items-center text-[9px] text-ink-muted uppercase tracking-wider">
+          <span>ROLLING THROUGHPUT (60S)</span>
+          <span className="text-accent font-bold tabular-nums">{Math.max(0, ...throughputHistory)} MAX</span>
         </div>
 
-        <div className="relative h-[60px] bg-canvas border border-border/40 rounded overflow-hidden mt-1 select-none">
-          <svg className="w-full h-full" viewBox="0 0 300 60" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="sparkline-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#e0a03a" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="#e0a03a" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-            {sparklinePaths.areaD && (
-              <path d={sparklinePaths.areaD} fill="url(#sparkline-grad)" />
-            )}
+        <div className="relative h-[50px] bg-canvas border border-border/60 overflow-hidden mt-0.5 select-none">
+          <svg className="w-full h-full" viewBox="0 0 300 50" preserveAspectRatio="none">
             {sparklinePaths.lineD && (
               <path
                 d={sparklinePaths.lineD}
                 fill="none"
                 stroke="#e0a03a"
                 strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
               />
             )}
+            {/* Crisp Static Highlight Marker at End Point */}
             {sparklinePaths.lastPoint && (
-              <circle
-                cx={sparklinePaths.lastPoint.x}
-                cy={sparklinePaths.lastPoint.y}
-                r="3.5"
+              <rect
+                x={sparklinePaths.lastPoint.x - 2}
+                y={sparklinePaths.lastPoint.y - 2}
+                width="4"
+                height="4"
                 fill="#e0a03a"
-                className="animate-pulse"
               />
             )}
           </svg>
         </div>
+
+        <div className="flex items-center justify-between text-[9px] text-ink-muted/80 pt-0.5">
+          <span className="flex items-center gap-1">
+            <Cpu className="h-3 w-3 text-calm" />
+            <span>PARSE LATENCY: &lt;1MS</span>
+          </span>
+          <span>SLIDING WINDOW</span>
+        </div>
       </div>
 
-      {/* Dynamic Theme Breakdown Section */}
-      <div className="bg-panel border border-border rounded p-4 flex flex-col gap-3 flex-1 min-h-[180px]">
-        <div className="text-[9px] font-mono text-ink-muted uppercase tracking-wider border-b border-border pb-1.5">
-          Triage Theme Breakdown ({totalTicketsCount} total)
+      {/* Flat Theme Breakdown Section */}
+      <div className="bg-panel border border-border p-3 flex flex-col gap-2.5 flex-1 min-h-[160px]">
+        <div className="text-[9px] text-ink-muted uppercase tracking-wider border-b border-border pb-1">
+          TRIAGE THEME BREAKDOWN ({totalTicketsCount} TOTAL)
         </div>
 
         {totalTicketsCount === 0 ? (
-          <div className="flex-1 flex items-center justify-center text-ink-muted italic text-[10px]">
-            No tickets triaged on board yet.
+          <div className="flex-1 flex items-center justify-center text-ink-muted text-[10px]">
+            NO TRIAGED TICKETS ON BOARD
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2">
             {themeBreakdown.map((entry) => {
               const percentage = totalTicketsCount > 0 ? (entry.count / totalTicketsCount) * 100 : 0;
               return (
                 <div key={entry.theme} className="flex flex-col gap-1 text-[10px]">
-                  <div className="flex justify-between items-center font-mono">
-                    <span className={`font-semibold capitalize ${THEME_LABEL_COLOR[entry.theme]}`}>
+                  <div className="flex justify-between items-center">
+                    <span className={`font-bold uppercase ${THEME_LABEL_COLOR[entry.theme]}`}>
                       {entry.theme}
                     </span>
                     <span className="text-ink-muted font-bold tabular-nums">
                       {entry.count} ({Math.round(percentage)}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-canvas rounded overflow-hidden border border-border/20">
+                  <div className="h-1.5 w-full bg-canvas overflow-hidden border border-border/40">
                     <div
                       className={`h-full ${THEME_BAR_COLOR[entry.theme]}`}
                       style={{ width: `${percentage}%` }}

@@ -8,21 +8,21 @@ import type { Ticket, TicketStatus, TicketTheme } from "../../types/ticket";
 const KEYWORDS = intentKeywords as Record<string, Record<string, number>>;
 
 const THEME_COLORS: Record<TicketTheme, string> = {
-  Refund: "text-accent border-accent/30 bg-accent/5",
-  Delivery: "text-calm border-calm/30 bg-calm/5",
-  Quality: "text-alert border-alert/30 bg-alert/5",
-  Price: "text-ink border-ink/20 bg-ink/5",
-  Unclassified: "text-ink-muted border-ink-muted/20 bg-ink-muted/5",
+  Refund: "text-accent border-accent/40 bg-accent/10",
+  Delivery: "text-calm border-calm/40 bg-calm/10",
+  Quality: "text-alert border-alert/40 bg-alert/10",
+  Price: "text-ink border-ink/30 bg-ink/5",
+  Unclassified: "text-ink-muted border-ink-muted/30 bg-ink-muted/5",
 };
 
 const ChannelIcon = ({ channel }: { channel: "chat" | "sms" | "email" }) => {
   switch (channel) {
     case "chat":
-      return <MessageSquare className="h-4 w-4 text-calm" />;
+      return <MessageSquare className="h-3.5 w-3.5 text-calm" />;
     case "sms":
-      return <Smartphone className="h-4 w-4 text-accent" />;
+      return <Smartphone className="h-3.5 w-3.5 text-accent" />;
     case "email":
-      return <Mail className="h-4 w-4 text-ink-muted" />;
+      return <Mail className="h-3.5 w-3.5 text-ink-muted" />;
   }
 };
 
@@ -77,7 +77,6 @@ export const TicketInspectorDrawer: React.FC = () => {
   const handlePromote = () => {
     if (!ticket) return;
     
-    // Promote: Push into Kanban store as 'open' status
     const promotedTicket: Ticket = {
       ...ticket,
       status: "open",
@@ -86,7 +85,6 @@ export const TicketInspectorDrawer: React.FC = () => {
     
     addTicketsBatch([promotedTicket]);
     
-    // Recalculate metrics
     const allIds = useAppStore.getState().allIds;
     const currentById = useAppStore.getState().byId;
     const tickets = allIds.map((id) => currentById[id]).filter(Boolean);
@@ -108,205 +106,196 @@ export const TicketInspectorDrawer: React.FC = () => {
 
   return (
     <>
-      {/* Backdrop Overlay */}
+      {/* Flat Backdrop Overlay */}
       <div
         onClick={handleClose}
-        className="fixed inset-0 bg-canvas/60 backdrop-blur-xs z-40 transition-opacity duration-200"
+        className="fixed inset-0 bg-black/50 z-40"
       />
 
-      {/* Slide-over Drawer Container */}
-      <div className="fixed inset-y-0 right-0 w-96 bg-panel border-l border-border shadow-2xl z-50 flex flex-col overflow-hidden text-xs text-ink select-none font-sans animate-in slide-in-from-right duration-200">
+      {/* Slide-over Context Inspector Container */}
+      <div className="fixed inset-y-0 right-0 w-96 bg-panel border-l border-border shadow-2xl z-50 flex flex-col overflow-hidden text-xs text-ink select-none font-mono">
         {/* Drawer Header */}
-        <div className="px-5 py-4 border-b border-border flex items-center justify-between shrink-0 bg-panel-2">
-          <div className="flex flex-col gap-1">
-            <span className="font-mono text-[9px] font-bold text-ink-muted uppercase tracking-widest">
-              Ticket Inspector
+        <div className="px-4 py-3 border-b border-border flex items-center justify-between shrink-0 bg-panel-2">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[9px] font-bold text-ink-muted uppercase tracking-widest">
+              TICKET CONTEXT INSPECTOR
             </span>
-            <span className="font-mono text-xs font-bold truncate max-w-[200px]">
+            <span className="text-xs font-bold text-ink">
               #{ticket.id.slice(-10).toUpperCase()}
             </span>
           </div>
           <button
             onClick={handleClose}
-            className="p-1.5 rounded hover:bg-canvas border border-transparent hover:border-border text-ink-muted hover:text-ink transition-all duration-150 cursor-pointer"
+            className="p-1 border border-border bg-canvas hover:bg-panel-2 text-ink-muted hover:text-ink cursor-pointer"
+            title="Close inspector (Esc)"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Drawer Body Scroll Area */}
-        <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-5">
-          {/* Core Stats Overview */}
-          <div className="grid grid-cols-2 gap-px border border-border bg-border rounded overflow-hidden">
-            <div className="bg-panel px-3 py-2 flex flex-col gap-0.5">
-              <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono">Channel</span>
-              <div className="flex items-center gap-1.5 font-bold uppercase mt-1">
+        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+          {/* Key-Value Telemetry Overview */}
+          <div className="grid grid-cols-2 gap-2 border border-border bg-canvas p-2.5 text-[10px]">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[9px] uppercase text-ink-muted">CHANNEL:</span>
+              <div className="flex items-center gap-1 font-bold text-ink uppercase">
                 <ChannelIcon channel={ticket.channel} />
                 <span>{ticket.channel}</span>
               </div>
             </div>
-            <div className="bg-panel px-3 py-2 flex flex-col gap-0.5">
-              <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono">Urgency</span>
-              <span className={`font-bold uppercase mt-1 flex items-center gap-1.5 ${
+
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[9px] uppercase text-ink-muted">URGENCY:</span>
+              <span className={`font-bold uppercase ${
                 ticket.meta.urgency === "high"
                   ? "text-alert"
                   : ticket.meta.urgency === "medium"
                   ? "text-accent"
                   : "text-ink-muted"
               }`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${
-                  ticket.meta.urgency === "high"
-                    ? "bg-alert"
-                    : ticket.meta.urgency === "medium"
-                    ? "bg-accent"
-                    : "bg-ink-muted"
-                }`} />
                 {ticket.meta.urgency}
               </span>
             </div>
           </div>
 
-          {/* Raw Log Message */}
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono font-bold">
-                Raw Message
-              </span>
+          {/* Raw Log Message & Copy Action */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between text-[9px] uppercase text-ink-muted">
+              <span className="font-bold">RAW BANGLISH MESSAGE:</span>
               <button
                 onClick={handleCopyRaw}
-                className="flex items-center gap-1 text-[9px] font-mono text-ink-muted hover:text-accent transition-colors cursor-pointer"
-                title="Copy raw text"
+                className="flex items-center gap-1 text-ink-muted hover:text-accent cursor-pointer"
               >
                 {copied ? <Check className="h-3 w-3 text-calm" /> : <Copy className="h-3 w-3" />}
-                <span>{copied ? "Copied" : "Copy"}</span>
+                <span>{copied ? "COPIED" : "COPY TEXT"}</span>
               </button>
             </div>
-            <div className="bg-canvas border border-border rounded p-3 font-mono text-ink leading-relaxed break-words whitespace-pre-wrap select-text">
+            <div className="bg-canvas border border-border p-2.5 text-ink leading-relaxed break-words whitespace-pre-wrap select-text text-[11px]">
               {ticket.rawText}
             </div>
           </div>
 
-        {/* Normalized Casing & Tokens */}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono font-bold">
-            Normalized String
-          </span>
-          <div className="bg-canvas border border-border rounded p-3 font-mono text-ink-muted leading-relaxed select-text">
-            {ticket.normalizedText || "—"}
-          </div>
-        </div>
-
-        {/* Explainable NLP Core */}
-        <div className="flex flex-col gap-3 border border-border rounded bg-panel-2 p-4">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink">
-              Explainable NLP Diagnostics
-            </span>
-            <span className={`px-2 py-0.5 rounded text-[8px] font-bold border ${THEME_COLORS[ticket.meta.theme]}`}>
-              {ticket.meta.theme}
-            </span>
-          </div>
-
-          {/* Winning Score and Confidence */}
+          {/* Normalized Casing & Phonetic Tokens */}
           <div className="flex flex-col gap-1">
-            <div className="flex justify-between font-mono text-[10px] text-ink-muted">
-              <span>Confidence Index</span>
-              <span className="font-bold text-ink">{Math.round(ticket.meta.confidence * 100)}%</span>
-            </div>
-            <div className="h-1.5 w-full bg-border rounded-full overflow-hidden">
-              <div
-                className={`h-full ${
-                  ticket.meta.theme === "Unclassified" ? "bg-ink-muted/50" : "bg-accent"
-                }`}
-                style={{ width: `${ticket.meta.confidence * 100}%` }}
-              />
+            <span className="text-[9px] font-bold uppercase text-ink-muted">
+              NORMALIZED PHONETIC STRING:
+            </span>
+            <div className="bg-canvas border border-border p-2.5 text-ink-muted select-text text-[11px]">
+              {ticket.normalizedText || "—"}
             </div>
           </div>
 
-          {/* Tokens & Weights */}
-          <div className="flex flex-col gap-2 mt-1">
-            <span className="text-[9px] font-mono uppercase tracking-wider text-ink-muted">
-              Contributing Token Weights
+          {/* Explainable NLP Diagnostic Breakdown */}
+          <div className="flex flex-col gap-2.5 border border-border bg-panel-2 p-3">
+            <div className="flex items-center justify-between border-b border-border/60 pb-1.5">
+              <span className="text-[10px] font-bold uppercase text-ink">
+                NLP CLASSIFICATION BREAKDOWN
+              </span>
+              <span className={`px-1.5 py-0.2 text-[8px] font-bold border ${THEME_COLORS[ticket.meta.theme]}`}>
+                {ticket.meta.theme}
+              </span>
+            </div>
+
+            {/* Score & Confidence Bar */}
+            <div className="flex flex-col gap-1 text-[10px]">
+              <div className="flex justify-between text-ink-muted">
+                <span>CONFIDENCE INDEX:</span>
+                <span className="font-bold text-ink tabular-nums">{Math.round(ticket.meta.confidence * 100)}%</span>
+              </div>
+              <div className="h-1.5 w-full bg-canvas border border-border overflow-hidden">
+                <div
+                  className={`h-full ${
+                    ticket.meta.theme === "Unclassified" ? "bg-ink-muted/50" : "bg-accent"
+                  }`}
+                  style={{ width: `${ticket.meta.confidence * 100}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Keyword Token Weight Table */}
+            <div className="flex flex-col gap-1.5 pt-1">
+              <span className="text-[9px] uppercase text-ink-muted">
+                CONTRIBUTING TOKEN WEIGHTS:
+              </span>
+              {ticket.meta.theme === "Unclassified" ? (
+                <div className="flex items-center gap-1.5 text-ink-muted italic py-1 text-[10px]">
+                  <AlertTriangle className="h-3.5 w-3.5 text-accent shrink-0" />
+                  <span>Intent score below classification threshold (2.0).</span>
+                </div>
+              ) : keywordWeights.length === 0 ? (
+                <span className="text-ink-muted italic text-[10px]">No intent keywords matched.</span>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  {keywordWeights.map(({ keyword, weight }) => (
+                    <div
+                      key={keyword}
+                      className="flex items-center justify-between text-[10px] bg-canvas border border-border px-2 py-0.5"
+                    >
+                      <span className="text-ink font-bold">{keyword}</span>
+                      <span className="text-accent font-bold tabular-nums">+{weight.toFixed(1)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Triage Shortcut Actions */}
+          <div className="mt-auto pt-3 border-t border-border flex flex-col gap-2">
+            <span className="text-[9px] uppercase font-bold text-ink-muted">
+              TRIAGE ACTION SHORTCUTS:
             </span>
-            {ticket.meta.theme === "Unclassified" ? (
-              <div className="flex items-center gap-1.5 text-ink-muted italic py-1 text-[10px]">
-                <AlertTriangle className="h-3.5 w-3.5 text-accent shrink-0" />
-                <span>Low intent score (below threshold 2.0).</span>
-              </div>
-            ) : keywordWeights.length === 0 ? (
-              <span className="text-ink-muted italic text-[10px]">No intent keywords matched.</span>
-            ) : (
+
+            {isPromoted ? (
               <div className="flex flex-col gap-1.5">
-                {keywordWeights.map(({ keyword, weight }) => (
-                  <div
-                    key={keyword}
-                    className="flex items-center justify-between font-mono text-[10px] bg-canvas border border-border/30 rounded px-2.5 py-1"
-                  >
-                    <span className="text-ink font-semibold">{keyword}</span>
-                    <span className="text-accent font-bold">+{weight.toFixed(1)}</span>
-                  </div>
-                ))}
+                <span className="text-[9px] text-ink-muted">MOVE KANBAN LANE:</span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(["open", "investigating", "resolved"] as TicketStatus[]).map((status) => {
+                    const isActive = ticket.status === status;
+                    return (
+                      <button
+                        key={status}
+                        onClick={() => handleStatusChange(status)}
+                        className={`py-1 border font-bold text-[9px] uppercase cursor-pointer ${
+                          isActive
+                            ? "bg-accent text-canvas border-accent"
+                            : "bg-canvas border-border text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        {status}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+            ) : (
+              <button
+                onClick={handlePromote}
+                className="w-full bg-accent hover:bg-accent/90 text-canvas font-bold py-1.5 text-xs uppercase flex items-center justify-center gap-1 cursor-pointer tracking-wider"
+              >
+                <ArrowUpRight className="h-3.5 w-3.5" />
+                <span>PROMOTE TO ACTIVE TRIAGE BOARD</span>
+              </button>
             )}
           </div>
         </div>
 
-        {/* Triage / Management Actions */}
-        <div className="mt-auto pt-4 border-t border-border flex flex-col gap-3">
-          <span className="text-[9px] uppercase tracking-wider text-ink-muted font-mono font-bold">
-            Triage Control Actions
-          </span>
-
-          {isPromoted ? (
-            /* Direct Kanban Status Controls */
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] text-ink-muted font-mono">Move Kanban Lane:</span>
-              <div className="grid grid-cols-3 gap-2">
-                {(["open", "investigating", "resolved"] as TicketStatus[]).map((status) => {
-                  const isActive = ticket.status === status;
-                  return (
-                    <button
-                      key={status}
-                      onClick={() => handleStatusChange(status)}
-                      className={`py-1.5 border rounded font-mono text-[9px] font-bold uppercase transition-all duration-150 cursor-pointer ${
-                        isActive
-                          ? "bg-calm/10 border-calm text-calm"
-                          : "border-border text-ink-muted hover:text-ink hover:bg-canvas"
-                      }`}
-                    >
-                      {status}
-                    </button>
-                  );
-                })}
-              </div>
+        {/* Drawer Footer Status */}
+        {isPromoted && (
+          <div className="px-4 py-2 border-t border-border bg-panel-2 flex items-center justify-between shrink-0 select-none text-[10px]">
+            <div className="flex items-center gap-1 text-calm font-bold">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>ACTIVE IN TRIAGE BOARD</span>
             </div>
-          ) : (
-            /* Promotion Button from Ticker Logs */
-            <button
-              onClick={handlePromote}
-              className="w-full bg-accent hover:bg-accent/90 text-canvas font-bold py-2 rounded text-xs transition-colors duration-150 uppercase flex items-center justify-center gap-1.5 cursor-pointer shadow"
-            >
-              <ArrowUpRight className="h-4 w-4" />
-              <span>Promote to active ticket</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Drawer Footer Status */}
-      {isPromoted && (
-        <div className="px-5 py-3 border-t border-border bg-panel-2 flex items-center justify-between shrink-0 select-none">
-          <div className="flex items-center gap-1.5 text-calm font-semibold text-[10px]">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Triage Board Active</span>
+            <span className="text-ink-muted uppercase">
+              LANE: {ticket.status}
+            </span>
           </div>
-          <span className="font-mono text-[9px] text-ink-muted capitalize">
-            Lane: {ticket.status}
-          </span>
-        </div>
-      )}
-    </div>
-  </>
-);
+        )}
+      </div>
+    </>
+  );
 };
+
 export default TicketInspectorDrawer;

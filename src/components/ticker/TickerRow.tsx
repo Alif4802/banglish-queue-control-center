@@ -9,17 +9,17 @@ interface TickerRowProps {
 }
 
 const THEME_BADGE_STYLES: Record<TicketTheme, string> = {
-  Refund: "bg-accent/15 text-accent border-accent/30",
-  Delivery: "bg-calm/15 text-calm border-calm/30",
-  Quality: "bg-alert/15 text-alert border-alert/30",
+  Refund: "bg-accent/15 text-accent border-accent/40",
+  Delivery: "bg-calm/15 text-calm border-calm/40",
+  Quality: "bg-alert/15 text-alert border-alert/40",
   Price: "bg-ink/10 text-ink border-ink/20",
   Unclassified: "bg-ink-muted/10 text-ink-muted border-ink-muted/20",
 };
 
-const URGENCY_DOT_STYLES: Record<TicketUrgency, string> = {
+const URGENCY_INDICATOR: Record<TicketUrgency, string> = {
   low: "bg-ink-muted/40",
   medium: "bg-accent",
-  high: "bg-alert animate-pulse",
+  high: "bg-alert", // Clean static color, no pulsing animation
 };
 
 function formatTimestamp(ms: number): string {
@@ -34,27 +34,13 @@ function formatTimestamp(ms: number): string {
 const ChannelIcon = ({ channel }: { channel: "chat" | "sms" | "email" }) => {
   switch (channel) {
     case "chat":
-      return (
-        <span title="Live Chat">
-          <MessageSquare className="h-3.5 w-3.5 text-calm" />
-        </span>
-      );
+      return <MessageSquare className="h-3 w-3 text-calm" />;
     case "sms":
-      return (
-        <span title="SMS">
-          <Smartphone className="h-3.5 w-3.5 text-accent" />
-        </span>
-      );
+      return <Smartphone className="h-3 w-3 text-accent" />;
     case "email":
-      return (
-        <span title="Email">
-          <Mail className="h-3.5 w-3.5 text-ink-muted" />
-        </span>
-      );
+      return <Mail className="h-3 w-3 text-ink-muted" />;
   }
 };
-
-
 
 export const TickerRow: React.FC<TickerRowProps> = React.memo(({ ticket, style }) => {
   const theme = ticket.meta.theme;
@@ -89,41 +75,41 @@ export const TickerRow: React.FC<TickerRowProps> = React.memo(({ ticket, style }
     <div
       style={style}
       onClick={handleRowClick}
-      className="group flex items-center gap-3 border-b border-border bg-panel px-4 py-2 hover:bg-panel-2 transition-colors duration-150 text-xs select-none cursor-pointer"
+      className="group flex items-center gap-2.5 border-b border-border/60 bg-panel px-3 py-1.5 hover:bg-panel-2 transition-colors duration-100 font-mono text-xs select-none cursor-pointer"
     >
       {/* Timestamp */}
-      <span className="font-mono text-ink-muted tabular-nums shrink-0">
+      <span className="text-ink-muted tabular-nums shrink-0 text-[10px]">
         {formatTimestamp(ticket.createdAt)}
       </span>
 
-      {/* Channel Icon */}
-      <span className="shrink-0 flex items-center justify-center w-5">
+      {/* Channel */}
+      <span className="shrink-0 flex items-center justify-center w-4">
         <ChannelIcon channel={ticket.channel} />
       </span>
 
-      {/* Urgency Indicator */}
+      {/* Static Urgency Indicator */}
       <span className="shrink-0 flex items-center justify-center">
         <span
-          className={`h-2 w-2 rounded-full ${URGENCY_DOT_STYLES[urgency]}`}
+          className={`h-1.5 w-1.5 rounded-full ${URGENCY_INDICATOR[urgency]}`}
           title={`Urgency: ${urgency}`}
         />
       </span>
 
       {/* Classification Tag */}
-      <span className="shrink-0 w-24">
+      <span className="shrink-0 w-22">
         <span
-          className={`inline-block w-full text-center rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${THEME_BADGE_STYLES[theme]}`}
+          className={`inline-block w-full text-center border px-1 py-0.5 text-[9px] font-bold uppercase tracking-wider ${THEME_BADGE_STYLES[theme]}`}
         >
           {theme}
         </span>
       </span>
 
-      {/* Confidence Score Bar */}
-      <div className="shrink-0 flex items-center gap-1.5 w-20">
-        <span className="font-mono text-[10px] text-ink-muted w-7 text-right">
+      {/* Confidence Index */}
+      <div className="shrink-0 flex items-center gap-1.5 w-16">
+        <span className="text-[10px] text-ink-muted w-7 text-right font-bold tabular-nums">
           {Math.round(confidence * 100)}%
         </span>
-        <div className="h-1 w-10 bg-border rounded-full overflow-hidden shrink-0">
+        <div className="h-1 w-8 bg-border overflow-hidden shrink-0">
           <div
             className={`h-full ${
               theme === "Unclassified"
@@ -139,7 +125,7 @@ export const TickerRow: React.FC<TickerRowProps> = React.memo(({ ticket, style }
 
       {/* Raw Log Text */}
       <span
-        className="font-mono text-ink text-left truncate flex-1 leading-none pr-2"
+        className="text-ink text-left truncate flex-1 leading-none text-[11px]"
         title={ticket.rawText}
       >
         {ticket.rawText}
@@ -148,8 +134,8 @@ export const TickerRow: React.FC<TickerRowProps> = React.memo(({ ticket, style }
       {/* Action / Triaged Status Button */}
       <div className="shrink-0 w-16 text-right flex items-center justify-end">
         {isAlreadyPromoted ? (
-          <span className="text-[9px] text-calm font-bold font-mono uppercase tracking-wider">
-            Triaged
+          <span className="text-[9px] text-calm font-bold uppercase tracking-wider">
+            TRIAGED
           </span>
         ) : (
           <button
@@ -157,9 +143,9 @@ export const TickerRow: React.FC<TickerRowProps> = React.memo(({ ticket, style }
               e.stopPropagation();
               handlePromote();
             }}
-            className="bg-accent text-canvas px-1.5 py-0.5 rounded text-[9px] font-bold uppercase transition-opacity duration-150 cursor-pointer opacity-0 group-hover:opacity-100 shrink-0"
+            className="bg-accent text-canvas px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider transition-opacity duration-100 cursor-pointer opacity-0 group-hover:opacity-100 shrink-0"
           >
-            Promote
+            PROMOTE
           </button>
         )}
       </div>

@@ -120,11 +120,11 @@ export const LiveTicker: React.FC = () => {
         )}
       </div>
 
-      {/* Floating Status Warning for Operators */}
+      {/* Flat High-Contrast Status Pill */}
       {(isPaused || isHovered) && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 backdrop-blur-md bg-accent/90 border border-accent/40 text-canvas font-bold px-3.5 py-1.5 rounded-full shadow-lg text-[10px] tracking-wider z-20 uppercase flex items-center gap-2 select-none font-mono">
-          <span className="h-2 w-2 rounded-full bg-canvas animate-ping" />
-          <span>{isPaused ? "Ingestion Paused" : "Hover Freeze Active"}</span>
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-accent text-canvas font-bold px-3 py-1 text-[10px] tracking-widest z-20 uppercase flex items-center gap-1.5 select-none font-mono border border-accent">
+          <span>●</span>
+          <span>{isPaused ? "INGESTION PAUSED" : "HOVER FREEZE ACTIVE"}</span>
         </div>
       )}
     </div>

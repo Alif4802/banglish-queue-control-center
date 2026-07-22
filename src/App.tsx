@@ -10,7 +10,7 @@ import { TicketInspectorDrawer } from "./components/inspector/TicketInspectorDra
 import { Flame, Kanban, BarChart3 } from "lucide-react";
 
 function App() {
-  // Engage the background parser Web Worker log streaming engine!
+  // Engage background parser Web Worker log streaming engine
   useWorkerStream();
 
   // Track hero banner collapse state with localStorage persistence
@@ -37,29 +37,29 @@ function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-canvas text-ink font-sans overflow-hidden">
-      {/* Top Header Navigation */}
+    <div className="flex flex-col h-screen bg-canvas text-ink font-mono overflow-hidden">
+      {/* Slim Command Header Strip */}
       <Header
         isHeroCollapsed={isHeroCollapsed}
         onToggleHero={handleToggleHero}
       />
 
-      {/* Integrated Collapsible Hero Banner */}
+      {/* Low-Profile Workflow Banner (returns null when collapsed) */}
       <HeroBanner
         isCollapsed={isHeroCollapsed}
         onDismiss={handleDismissHero}
         onExpand={handleExpandHero}
       />
 
-      {/* Main 3-Pane CSS Grid Desktop Layout */}
-      <main className="flex-1 grid grid-cols-1 md:grid-cols-[320px_1fr] lg:grid-cols-[380px_1fr_300px] overflow-hidden bg-canvas">
+      {/* Main 3-Pane High-Density Grid Desktop Layout */}
+      <main className="flex-1 grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr_300px] overflow-hidden bg-canvas">
         
         {/* PANE 1: LIVE TICKER */}
         <section className="flex flex-col border-r border-border overflow-hidden h-full">
-          <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
-            <Flame className="h-3.5 w-3.5 text-accent fill-accent/20" />
+          <div className="bg-panel px-3 py-1.5 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
+            <Flame className="h-3.5 w-3.5 text-accent" />
             <h2 className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-              Live Log Ingestion Feed
+              INGESTION FEED
             </h2>
           </div>
           {/* Controls Bar */}
@@ -70,10 +70,10 @@ function App() {
 
         {/* PANE 2: KANBAN BOARD */}
         <section className="flex flex-col border-r border-border overflow-hidden h-full">
-          <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
+          <div className="bg-panel px-3 py-1.5 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
             <Kanban className="h-3.5 w-3.5 text-calm" />
             <h2 className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-              Kanban Queue Control Board
+              KANBAN TRIAGE BOARD
             </h2>
           </div>
           <KanbanBoard />
@@ -81,10 +81,10 @@ function App() {
 
         {/* PANE 3: ANALYTICS PANEL */}
         <section className="hidden lg:flex flex-col overflow-hidden h-full">
-          <div className="bg-panel px-4 py-2 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
+          <div className="bg-panel px-3 py-1.5 border-b border-border flex items-center gap-1.5 shrink-0 select-none">
             <BarChart3 className="h-3.5 w-3.5 text-accent" />
             <h2 className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-              Metrics & Analytics
+              TELEMETRY & METRICS
             </h2>
           </div>
           <MetricsPanel />
@@ -92,7 +92,7 @@ function App() {
 
       </main>
 
-      {/* Explainable NLP Drawer */}
+      {/* Explainable Context Inspector Drawer */}
       <TicketInspectorDrawer />
     </div>
   );

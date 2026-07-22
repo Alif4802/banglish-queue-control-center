@@ -16,10 +16,11 @@ const THEME_BADGE_STYLES: Record<TicketTheme, string> = {
   Unclassified: "bg-ink-muted/10 text-ink-muted border-ink-muted/20",
 };
 
-const URGENCY_DOT: Record<TicketUrgency, string> = {
-  high: "bg-alert shadow-alert/50 animate-pulse",
-  medium: "bg-accent",
-  low: "bg-calm",
+// Static color-coded left-border accents for high-density Command Center triage
+const URGENCY_BORDER_ACCENT: Record<TicketUrgency, string> = {
+  high: "border-l-alert",    // Crimson
+  medium: "border-l-accent",  // Amber / Saffron
+  low: "border-l-ink-muted",  // Slate
 };
 
 function getAgeString(createdMs: number): string {
@@ -82,55 +83,54 @@ export const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
       ref={setNodeRef}
       style={style}
       onClick={handleCardClick}
-      className={`bg-panel-2 border rounded p-3 select-none flex flex-col gap-2 transition-all duration-150 cursor-pointer shadow-xs ${
-        isDragging ? "opacity-40 border-accent scale-95 shadow-lg" : ""
+      className={`bg-panel-2 border border-l-2 p-2.5 select-none flex flex-col gap-1.5 transition-all duration-100 cursor-pointer font-mono ${
+        URGENCY_BORDER_ACCENT[ticket.meta.urgency]
+      } ${
+        isDragging ? "opacity-30 border-accent scale-95" : ""
       } ${
         isSelected
-          ? "border-accent ring-1 ring-accent/60 bg-panel-2"
-          : "border-border hover:border-ink-muted/40 hover:bg-panel"
+          ? "border-accent bg-panel"
+          : "border-border hover:border-ink-muted/50 hover:bg-panel"
       }`}
     >
-      {/* Card Header (Drag handle is the whole top area) */}
+      {/* Card Header (Drag handle is the top bar) */}
       <div
         {...listeners}
         {...attributes}
-        className="drag-handle flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing pb-1 border-b border-border/30 text-ink-muted hover:text-ink transition-colors"
+        className="drag-handle flex items-center justify-between gap-1.5 cursor-grab active:cursor-grabbing pb-1 border-b border-border/40 text-ink-muted group"
       >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <GripVertical className="h-3 w-3 text-ink-muted/50 shrink-0" />
-          <span className="font-mono text-[9px] font-bold text-ink-muted truncate tracking-wider">
+        <div className="flex items-center gap-1 min-w-0">
+          <GripVertical className="h-3 w-3 opacity-30 group-hover:opacity-100 transition-opacity shrink-0" />
+          <span className="text-[9px] font-bold text-ink-muted truncate tracking-wider">
             #{ticket.id.slice(-6).toUpperCase()}
           </span>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${URGENCY_DOT[ticket.meta.urgency]}`}
-            title={`Urgency: ${ticket.meta.urgency}`}
-          />
+
+        <div className="flex items-center gap-1.5 shrink-0 text-[9px]">
           <ChannelIcon channel={ticket.channel} />
-          <span className="flex items-center gap-0.5 text-[9px] text-ink-muted font-mono">
+          <span className="flex items-center gap-0.5 text-ink-muted tabular-nums">
             <Clock className="h-2.5 w-2.5" />
-            <span className="tabular-nums">{age}</span>
+            <span>{age}</span>
           </span>
         </div>
       </div>
 
       {/* Theme Badge & Confidence */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-1.5">
         <span
-          className={`px-1.5 py-0.5 rounded text-[8px] font-bold border uppercase tracking-wider ${
+          className={`px-1 py-0.2 text-[8px] font-bold border uppercase tracking-wider ${
             THEME_BADGE_STYLES[ticket.meta.theme]
           }`}
         >
           {ticket.meta.theme}
         </span>
-        <span className="font-mono text-[9px] text-ink-muted font-bold">
-          {Math.round(ticket.meta.confidence * 100)}% conf
+        <span className="text-[9px] text-ink-muted font-bold tabular-nums">
+          {Math.round(ticket.meta.confidence * 100)}% CONF
         </span>
       </div>
 
       {/* Raw message snippet */}
-      <p className="font-mono text-[10px] text-ink line-clamp-2 leading-normal">
+      <p className="text-[10px] text-ink line-clamp-2 leading-tight">
         {ticket.rawText}
       </p>
     </div>
