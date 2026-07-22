@@ -1,27 +1,43 @@
 @import "tailwindcss";
 
-/*
- * Design tokens for the Control Center.
- * Warm graphite canvas + a marigold/saffron primary accent (a deliberate
- * nod to the domain without leaning on cliche "dark mode neon" defaults).
- * Tailwind v4 auto-generates utilities (bg-canvas, text-accent, font-mono,
- * etc.) from these color and font custom properties below.
- */
 @theme {
-  --color-canvas: #17140f;
-  --color-panel: #211c16;
-  --color-panel-2: #2a231b;
-  --color-border: #3a3125;
-  --color-ink: #f3ede2;
-  --color-ink-muted: #a89d8a;
-  --color-accent: #e0a03a;
-  --color-calm: #3fa796;
-  --color-alert: #d9483f;
+  --color-canvas: #0d0b08;
+  --color-panel: #16120e;
+  --color-panel-2: #1e1913;
+  --color-border: #2e261d;
+  --color-ink: #f5eedf;
+  --color-ink-muted: #9e917d;
+  --color-accent: #e5a43b;
+  --color-calm: #35b09d;
+  --color-alert: #e0453c;
 
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
+  --font-sans: ui-monospace, "SF Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace;
 }
 
 body {
   margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom High-Density Terminal Scrollbars */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-muted);
 }
